@@ -27,6 +27,28 @@ else:
 # emotions' dictionaries [ITALIAN]
 emotions = {
     0: 'Interesse',
+
+def map_label_for_classification(gew_emotion, num_classes):
+    """
+    Maps a GEW emotion to a class index for classification.
+    For 4-class, uses gew_to_hldv4.
+    For 21-class, returns raw emotion id (0-20, maps 21 to 20).
+    For other class counts, raises error (customize as needed).
+    gew_emotion: int or tuple (emotion_id, intensity)
+    num_classes: int
+    """
+    if num_classes == 4:
+        return gew_to_hldv4(gew_emotion)
+    elif num_classes == 21:
+        # Use raw emotion id, map 21 to 20
+        if isinstance(gew_emotion, tuple):
+            eid = gew_emotion[0]
+        else:
+            eid = gew_emotion
+        return eid if eid < 21 else 20
+    else:
+        raise ValueError(f"num_classes={num_classes} mapping not implemented")
+
     1: 'Divertimento',
     2: 'Orgoglio',
     3: 'Gioia',
@@ -502,7 +524,7 @@ def gew_to_8(gew_emotion, use_neutral=False, use_different=False, min_arousal=2)
     elif isinstance(gew_emotion, tuple):
         emotion = gew_emotion[0]
         arousal = gew_emotion[1]
-
+        
     if emotion == 21:
         return 9
     elif use_neutral and (emotion == 20 or arousal < min_arousal):

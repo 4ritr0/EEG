@@ -44,14 +44,19 @@ class EremusDataset(Dataset):
     def __getitem__(self, idx):
         sample = self.samples[idx]
         data = self.files[os.path.join(self.dataset_dir, self.subdir, f"{sample['id']}_eeg.{self.ext}")]
+        label = sample[self.label_name] if "test" not in self.split else -1
+        # Map label for emotion_recognition task
+        if hasattr(self, 'task') and self.task == "emotion_recognition" and label != -1:
+            from src.gew import map_label_for_classification
+            label = map_label_for_classification(label, getattr(self, 'num_classes', 4))
         sample = {
             "id": sample['id'],
             "eeg": data,
-            "label": sample[self.label_name] if "test" not in self.split else -1,
+            "label": label,
         }
         if self.transform:
             sample = self.transform(sample)
-        return sample    
+        return sample
       
 def get_loaders(args):
     
@@ -72,7 +77,7 @@ def get_loaders(args):
     test_transforms = T.Compose([
         ToTensor(label_interface="long"),
         Standardize()
-    ])
+    ])  
 
     # Select dataset
     subdir = args.data_type

@@ -44,7 +44,7 @@ def parse():
     # Mixed model-specific options
     ## EEGNet
     parser.add_argument('--num_channels', type=int, default=32)
-    #parser.add_argument('--num_classes', type=int, default=4)
+    parser.add_argument('--num_classes', type=int, default=21)
     ## SyncNet
     parser.add_argument('--input_size', type=int, default=1280)#syncnet 276, #rnn 1
     ## EEGChannelNet
@@ -75,12 +75,12 @@ def parse():
     args = parser.parse_args()
     
     # Set number of classes
-    if args.task == "emotion_recognition":
-        args.num_classes = 4
-    elif args.task == "subject_identification":
-        args.num_classes = 26
-    else:
-        raise ValueError("Task not recognized")
+    # if args.task == "emotion_recognition":
+    #     args.num_classes = 4
+    # elif args.task == "subject_identification":
+    #     args.num_classes = 26
+    # else:
+    #     raise ValueError("Task not recognized")
     
     args.inference = False
     

@@ -14,8 +14,8 @@ import numpy as np
     
 class Model(nn.Module):
 
-    def __init__(self,args):
-        super(Model, self).__init__()
+    def _init_(self,args):
+        super(Model, self)._init_()
         args_defaults=dict(num_channels=182, num_classes=10, verbose=False)
         for arg,default in args_defaults.items():
             setattr(self, arg, args[arg] if arg in args and args[arg] is not None else default)
@@ -83,8 +83,14 @@ class Model(nn.Module):
             print(f"[FC1] {x.shape}")
         return x
 
-
-if __name__ == "__main__":
+'''
+if _name_ == "_main_":
     net = Model().cuda(0)
     print (net.forward(Variable(torch.Tensor(np.random.rand(64, 1, 120, 64)).cuda(0))))
-   
+'''
+
+if __name__ == "__main__":
+    net = Model()  # Initialize the model without moving it to CUDA
+    test_input = torch.Tensor(np.random.rand(64, 1, 120, 64))  # Create a tensor without .cuda()
+    output = net.forward(test_input)  # Forward pass on CPU
+    print(output)
