@@ -24,10 +24,6 @@ else:
 #Functions to load gew emotions from rating files are provided.
 #The main interface of gew emotion is a tuple of type *(EMOTION, INTENSITY)*
 
-# emotions' dictionaries [ITALIAN]
-emotions = {
-    0: 'Interesse',
-
 def map_label_for_classification(gew_emotion, num_classes):
     """
     Maps a GEW emotion to a class index for classification.
@@ -39,6 +35,9 @@ def map_label_for_classification(gew_emotion, num_classes):
     """
     if num_classes == 4:
         return gew_to_hldv4(gew_emotion)
+    elif num_classes == 8:
+        # Use gew_to_8 mapping, default params: use_neutral=True, use_different=True, min_arousal=2
+        return gew_to_8(gew_emotion, use_neutral=True, use_different=True, min_arousal=2)
     elif num_classes == 21:
         # Use raw emotion id, map 21 to 20
         if isinstance(gew_emotion, tuple):
@@ -49,28 +48,31 @@ def map_label_for_classification(gew_emotion, num_classes):
     else:
         raise ValueError(f"num_classes={num_classes} mapping not implemented")
 
-    1: 'Divertimento',
-    2: 'Orgoglio',
-    3: 'Gioia',
-    4: 'Piacere',
-    5: 'Contentezza',
-    6: 'Amore',
-    7: 'Ammirazione',
-    8: 'Sollievo',
-    9: 'Compassione',
-    10: 'Tristezza',
-    11: 'Colpa',
-    12: 'Rimpianto',
-    13: 'Vergogna',
-    14: 'Delusione',
-    15: 'Paura',
-    16: 'Disgusto',
-    17: 'Disprezzo',
-    18: 'Odio',
-    19: 'Rabbia',
-    20: 'NO EMOTION FELT',
-    21: 'DIFFERENT EMOTION FELT'
-}
+# emotions' dictionaries [ITALIAN]
+# emotions = {
+#     0: 'Interesse',
+#     1: 'Divertimento',
+#     2: 'Orgoglio',
+#     3: 'Gioia',
+#     4: 'Piacere',
+#     5: 'Contentezza',
+#     6: 'Amore',
+#     7: 'Ammirazione',
+#     8: 'Sollievo',
+#     9: 'Compassione',
+#     10: 'Tristezza',
+#     11: 'Colpa',
+#     12: 'Rimpianto',
+#     13: 'Vergogna',
+#     14: 'Delusione',
+#     15: 'Paura',
+#     16: 'Disgusto',
+#     17: 'Disprezzo',
+#     18: 'Odio',
+#     19: 'Rabbia',
+#     20: 'NO EMOTION FELT',
+#     21: 'DIFFERENT EMOTION FELT'
+# }
 
 # emotions' dictionaries [ENGLISH]
 emotions = {

@@ -14,33 +14,35 @@ import numpy as np
     
 class Model(nn.Module):
 
-    def _init_(self,args):
-        super(Model, self)._init_()
-        args_defaults=dict(num_channels=182, num_classes=10, verbose=False)
-        for arg,default in args_defaults.items():
+    def __init__(self, args):
+        super(Model, self).__init__()
+        args_defaults = dict(num_channels=182, num_classes=10, verbose=False)
+        # Accept both dict and Namespace
+        if hasattr(args, '__dict__'):
+            args = vars(args)
+        for arg, default in args_defaults.items():
             setattr(self, arg, args[arg] if arg in args and args[arg] is not None else default)
-    
+
         # Layer 1
-        self.conv1 = nn.Conv2d(1, 16, (1, self.num_channels), padding = 0)
+        self.conv1 = nn.Conv2d(1, 16, (1, self.num_channels), padding=0)
         self.batchnorm1 = nn.BatchNorm2d(16, False)
-        
+
         # Layer 2
         self.padding1 = nn.ZeroPad2d((16, 17, 0, 1))
         self.conv2 = nn.Conv2d(1, 4, (2, 32))
         self.batchnorm2 = nn.BatchNorm2d(4, False)
         self.pooling2 = nn.MaxPool2d(2, 4)
-        
+
         # Layer 3
         self.padding2 = nn.ZeroPad2d((2, 1, 4, 3))
         self.conv3 = nn.Conv2d(4, 4, (8, 4))
         self.batchnorm3 = nn.BatchNorm2d(4, False)
         self.pooling3 = nn.MaxPool2d((2, 4))
-        
+
         # FC Layer
         # NOTE: This dimension will depend on the number of timestamps per sample in your data.
         # I have 1280 timepoints. 
         self.fc1 = nn.Linear(640, self.num_classes)
-        
 
     def forward(self, x):
         if self.verbose: 

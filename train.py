@@ -1,6 +1,7 @@
 import json
 import wandb
 import argparse
+import wandb
 from pathlib import Path
 import src.config as config
 import src.trainers as trainers
@@ -44,7 +45,7 @@ def parse():
     # Mixed model-specific options
     ## EEGNet
     parser.add_argument('--num_channels', type=int, default=32)
-    parser.add_argument('--num_classes', type=int, default=21)
+    parser.add_argument('--num_classes', type=int, default=4)
     ## SyncNet
     parser.add_argument('--input_size', type=int, default=1280)#syncnet 276, #rnn 1
     ## EEGChannelNet
