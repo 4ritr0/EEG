@@ -6,7 +6,7 @@ from tqdm import tqdm
 import src.config as config
 from torchvision import transforms as T
 from torch.utils.data import Dataset, DataLoader
-from src.eeg_transforms import RandomCrop, ToTensor, Standardize
+from src.eeg_transforms import RandomCrop, FixedCrop, ToTensor, Standardize
 
 mne.set_log_level("ERROR")
 
@@ -42,16 +42,18 @@ class EremusDataset(Dataset):
     def __getitem__(self, idx):
         sample = self.samples[idx]
         data = self.files[os.path.join(self.dataset_dir, self.subdir, f"{sample['id']}_eeg.{self.ext}")]
-        # For emotion_recognition with 21 or 8 classes, use 'emotion' key and map to class index
-        if self.split != "test" and self.label_name == "label" and self.num_classes in [8, 21]:
+        # For emotion_recognition with 4, 8, or 21 classes, use 'emotion' key and map to class index
+        if self.split != "test" and self.label_name == "label" and self.num_classes in [4, 8, 21]:
             emotion_name = sample.get("emotion")
             if emotion_name is not None:
-                from src.gew import reverse_emotions, gew_to_8
+                from src.gew import reverse_emotions, gew_to_8, gew_to_hldv4
                 emotion_id = reverse_emotions.get(emotion_name, -1)
                 if self.num_classes == 21:
                     label = emotion_id
                 elif self.num_classes == 8:
                     label = gew_to_8(emotion_id, use_neutral=True, use_different=True, min_arousal=2)
+                elif self.num_classes == 4:
+                    label = gew_to_hldv4(emotion_id)
                 else:
                     label = -1
             else:
@@ -81,8 +83,9 @@ def get_loaders(args):
         raise ValueError(f"Task {args.task} not recognized")
     
     # Define transforms
+    # Use FixedCrop for first 10 seconds (assuming sampling rate 128 Hz, so output_size=1280)
     train_transforms = T.Compose([
-        RandomCrop(args.crop_size),
+        FixedCrop(3840, start=0),
         ToTensor(label_interface="long"),
         Standardize()
     ])
